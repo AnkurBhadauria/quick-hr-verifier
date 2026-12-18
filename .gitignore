@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+exports/
+.pytest_cache/
+data/search_history.json
+data/search_history.csv
+data/suppressed_emails.csv

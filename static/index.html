@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick — HR Mail Finder, Directory &amp; Cold Mailer</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("hrfinder-theme");
+        if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=7" />
+</head>
+<body>
+  <div class="glowbox"><div class="glow"></div></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar-bar">
+    <div class="topbar-inner">
+      <div class="sd-logo">
+        <div class="logo-coin" title="Quick — Anime Shuriken Emblem">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill-rule="evenodd" d="M 11.4 1.5 Q 16.5 5.2 14.5 9.5 L 22.5 11.4 Q 18.8 16.5 14.5 14.5 L 12.6 22.5 Q 7.5 18.8 9.5 14.5 L 1.5 12.6 Q 5.2 7.5 9.5 9.5 Z M 12 10.1 A 1.9 1.9 0 1 0 12 13.9 A 1.9 1.9 0 1 0 12 10.1 Z"/>
+          </svg>
+        </div>
+        <span>Quick</span>
+      </div>
+
+      <nav class="seg top-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-tab active" data-tab="finderTab" title="HR Finder & Verifier">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>HR Finder</span>
+          <span id="sidebarHrCount" class="badge badge-neutral">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="mailerTab" title="Cold Mail Sender">
+          <svg class="i" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Cold Mailer</span>
+          <span id="mailerQueueBadge" class="badge badge-neutral">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="directoryTab" title="1,508 Companies & Executives Directory">
+          <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Directory</span>
+          <span class="badge badge-neutral">1,508</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="historyTab" title="Search History & Google Sheets Sync">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>History</span>
+          <span id="historyCountBadge" class="badge badge-neutral">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="toggleSingleVerifyBtn" type="button" class="ch top-tool" title="Verify Single Email">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Verify Single</span>
+        </button>
+        <button id="toggleSettingsBtn" type="button" class="ch top-tool" title="Search API Settings">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Search API</span>
+        </button>
+        <div class="switch" role="group" aria-label="Theme">
+          <button id="themeLightBtn" type="button" aria-pressed="true" title="Light theme">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>
+          </button>
+          <button id="themeDarkBtn" type="button" aria-pressed="false" title="Dark theme">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="me">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="rgb(var(--acc))" stroke="rgb(var(--acc))" stroke-width="1.5"/></svg>
+        <span><b>Quick</b> • HR Finder, Directory &amp; Cold Mailer</span>
+      </div>
+      <h1>Find <i>verified</i> HR emails.</h1>
+      <p class="lede">
+        Discover 10+ HR contacts via Google search, test corporate name combinations locally via MX &amp; SMTP, browse 1,508 companies, and send low-bounce outreach.
+      </p>
+      <div class="stats">
+        <span class="ch"><span class="livedot"></span> Local MX + SMTP Engine</span>
+        <span class="ch"><b>1,508</b> Companies Indexed</span>
+        <span class="ch"><b>172+</b> Decision Makers</span>
+        <span class="ch">Zero-Guess Bounce Guard</span>
+      </div>
+    </header>
+
+    <!-- Search API Settings Drawer -->
+    <section id="settingsPanel" class="t card sec hidden">
+      <div class="panel-header">
+        <h2>Google Search API Configuration</h2>
+        <span class="hint">Session-only in browser memory; edit <code>.env</code> for permanent config.</span>
+      </div>
+      <div class="form-grid three-col">
+        <label class="field">
+          <span>Search Provider</span>
+          <select id="searchProvider">
+            <option value="auto">Auto-detect</option>
+            <option value="serper">Serper.dev (Google Search API)</option>
+            <option value="serpapi">SerpAPI (Google engine)</option>
+            <option value="google_cse">Google Custom Search JSON API</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Serper.dev API Key</span>
+          <input id="serperKey" type="password" placeholder="Leave blank if set in .env" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>SerpAPI Key</span>
+          <input id="serpapiKey" type="password" placeholder="Leave blank if set in .env" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Google CSE API Key</span>
+          <input id="googleCseKey" type="password" placeholder="Leave blank if set in .env" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Google CSE CX</span>
+          <input id="googleCseCx" type="text" placeholder="Custom Search Engine ID" autocomplete="off" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Single Email Quick Verifier Drawer -->
+    <section id="singleVerifyPanel" class="t card sec hidden">
+      <div class="panel-header">
+        <h2>Quick Local Email Verifier</h2>
+        <span class="hint">Syntax + DNS MX/SPF/DMARC + double catch-all probe + SMTP RCPT TO.</span>
+      </div>
+      <form id="singleVerifyForm" class="inline-form">
+        <input id="singleEmailInput" type="email" placeholder="e.g. jane.doe@company.com" required />
+        <button id="singleVerifySubmit" type="submit" class="btn btn-primary">Verify Locally</button>
+      </form>
+      <div id="singleVerifyOutput" class="single-output hidden"></div>
+    </section>
+
+    <!-- Error / Status Banners -->
+    <div id="errorBanner" class="alert alert-error hidden"></div>
+    <div id="infoBanner" class="alert alert-success hidden"></div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: HR FINDER & VERIFIER                                      -->
+    <!-- ================================================================ -->
+    <div id="finderTab" class="tab-panel">
+      <section class="find">
+        <div class="finder-mode-wrap">
+          <div class="seg" id="searchModeSwitch" role="tablist" aria-label="Search mode">
+            <button type="button" class="mode-tab active" data-mode="company">By Company Name</button>
+            <button type="button" class="mode-tab" data-mode="hr_linkedin">By HR LinkedIn Profile URL</button>
+          </div>
+        </div>
+        <form id="pipelineForm" class="sbox">
+          <div class="t search-pill">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="companyName" type="text" placeholder="Company name or direct HR LinkedIn URL (e.g. Stripe or linkedin.com/in/jane-doe)..." />
+            <input id="hrDirectHeroInput" class="hidden" type="text" placeholder="Paste HR LinkedIn profile URL (e.g. https://www.linkedin.com/in/jane-doe)..." />
+            <span class="pill-sep"></span>
+            <input id="domainOverride" class="pill-domain" type="text" placeholder="domain.com (auto)" title="Optional domain override" />
+            <input id="minHrCount" class="pill-count" type="number" min="1" max="50" value="10" title="Minimum HR contacts" />
+            <button id="startBtn" type="submit" class="btn-go">
+              Find &amp; Verify
+            </button>
+          </div>
+
+          <div id="quickCompaniesBar" class="quick">
+            <span class="hint" style="margin-right:2px;">Try:</span>
+            <button type="button" class="ch quick-co-btn" data-company="Zomato" data-domain="zomato.com">Zomato</button>
+            <button type="button" class="ch quick-co-btn" data-company="Stripe" data-domain="stripe.com">Stripe</button>
+            <button type="button" class="ch quick-co-btn" data-company="Razorpay" data-domain="razorpay.com">Razorpay</button>
+            <button type="button" class="ch quick-co-btn" data-company="Atlassian" data-domain="atlassian.com">Atlassian</button>
+            <button type="button" class="ch quick-co-btn" data-company="Google" data-domain="google.com">Google</button>
+            <button type="button" class="ch quick-co-btn" data-company="Swiggy" data-domain="swiggy.in">Swiggy</button>
+          </div>
+
+          <div class="adv-bar">
+            <input
+              id="companyLinkedinUrl"
+              class="adv-linkedin"
+              type="text"
+              placeholder="Company LinkedIn URL (optional, e.g. linkedin.com/company/zomato)"
+              title="Optional company LinkedIn page URL or slug to improve HR search"
+            />
+            <input
+              id="hrLinkedinUrl"
+              class="adv-linkedin"
+              type="text"
+              placeholder="Direct HR LinkedIn URL(s) (optional, e.g. linkedin.com/in/jane-doe)"
+              title="Optional direct HR LinkedIn profile URL(s) — find that HR's email directly"
+            />
+            <input id="locationHint" type="text" placeholder="Location hint (e.g. India, UK)" />
+            <label id="onlyDirectHrField" class="checkbox-field" title="Skip broad company search and verify only the direct HR LinkedIn profile URL(s)">
+              <input id="onlyDirectHr" type="checkbox" />
+              <span>Only direct HR URL(s)</span>
+            </label>
+            <label class="checkbox-field">
+              <input id="verifyCatchAllViaWeb" type="checkbox" checked />
+              <span>Public web verify</span>
+            </label>
+            <label class="checkbox-field">
+              <input id="minimizeBounces" type="checkbox" checked />
+              <span>Strict low-bounce mode</span>
+            </label>
+            <label class="checkbox-field">
+              <input id="testAllPermutations" type="checkbox" />
+              <span>Probe all SMTP combos</span>
+            </label>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live Progress & KPI Strip -->
+      <section id="progressSection" class="sec hidden">
+        <div class="t card">
+          <div class="progress-top">
+            <div>
+              <span id="jobStatusBadge" class="badge badge-info">Running</span>
+              <strong id="currentStepLabel" style="margin-left:8px;">Initializing</strong>
+            </div>
+            <span id="progressPercentLabel" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div id="diagnosticBanner" class="diagnostic-banner hidden"></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="t kpi-card">
+            <span class="kpi-label">Company Domain</span>
+            <strong id="kpiDomain" class="kpi-value mono">—</strong>
+            <span id="kpiCandidates" class="kpi-sub">Waiting...</span>
+          </div>
+          <div class="t kpi-card">
+            <span class="kpi-label">HR Contacts</span>
+            <strong id="kpiHrCount" class="kpi-value">0</strong>
+            <span id="kpiQueriesCount" class="kpi-sub">0 Google queries</span>
+          </div>
+          <div class="t kpi-card">
+            <span class="kpi-label">Confirmed Emails</span>
+            <strong id="kpiVerifiedCount" class="kpi-value">0</strong>
+            <span id="kpiPattern" class="kpi-sub">Pattern: —</span>
+          </div>
+          <div class="t kpi-card">
+            <span class="kpi-label">MX &amp; Catch-All</span>
+            <strong id="kpiMxProvider" class="kpi-value">—</strong>
+            <span id="kpiCatchAll" class="kpi-sub">Port 25 / Catch-all: —</span>
+          </div>
+        </div>
+
+        <details id="logDetails" class="t log-card" open>
+          <summary>
+            <span>Live Activity &amp; Google Search Queries</span>
+            <span id="logCountBadge" class="badge badge-neutral">0 events</span>
+          </summary>
+          <div id="logConsole" class="log-console"></div>
+        </details>
+      </section>
+
+      <!-- fintechjobs.app-style Grouped Feed Results -->
+      <section id="resultsSection" class="sec hidden">
+        <div class="results-toolbar">
+          <div class="seg" id="statusFilters">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="low_risk">Low Bounce Risk</button>
+            <button type="button" class="filter-btn" data-filter="valid">Valid (SMTP)</button>
+            <button type="button" class="filter-btn" data-filter="probable">Probable (Web)</button>
+            <button type="button" class="filter-btn" data-filter="catch_all">Catch-All</button>
+            <button type="button" class="filter-btn" data-filter="other">Other</button>
+          </div>
+          <div class="toolbar-right">
+            <input id="searchTableInput" type="search" class="table-search" placeholder="Filter name, title, email..." />
+            <label class="checkbox-field" style="padding:0 4px;">
+              <input id="selectAllResultsCb" type="checkbox" />
+              <span>Select visible</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="t co">
+          <div class="cohead">
+            <div id="companyAvatar" class="co-avatar">H</div>
+            <div>
+              <div class="coname">
+                <h3 id="resultsCompanyHeading">Company HR Contacts</h3>
+                <span id="resultsDomainBadge" class="ch mono">@domain</span>
+              </div>
+              <div id="resultsCompanyTagline" class="tagline">Verified HR &amp; Recruiting contacts ready for outreach</div>
+            </div>
+            <div class="coright">
+              <button id="sendAllToMailerBtn" type="button" class="btn btn-primary btn-acc">Move All to Cold Mailer →</button>
+              <button id="sendSelectedToMailerBtn" type="button" class="btn btn-primary">Send Selected →</button>
+              <button id="saveToDirBtn" type="button" class="btn btn-secondary">Save to Directory</button>
+              <button id="copyAllEmailsBtn" type="button" class="btn btn-secondary">Copy Emails</button>
+              <a id="downloadCsvBtn" class="btn btn-secondary" href="#" download>CSV</a>
+              <a id="downloadJsonBtn" class="btn btn-secondary" href="#" download>JSON</a>
+            </div>
+          </div>
+          <div id="resultsFeedBody"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: COLD MAIL SENDER                                          -->
+    <!-- ================================================================ -->
+    <div id="mailerTab" class="tab-panel hidden">
+      <div class="sec mailer-layout">
+        <div class="mailer-main">
+          <section class="t card">
+            <div class="panel-header">
+              <h2>1. Sender SMTP Configuration</h2>
+              <div class="preset-pills">
+                <button type="button" class="btn btn-secondary btn-xs smtp-preset-btn" data-host="smtp.gmail.com" data-port="587" data-ssl="false">Gmail (587)</button>
+                <button type="button" class="btn btn-secondary btn-xs smtp-preset-btn" data-host="smtp.office365.com" data-port="587" data-ssl="false">Outlook (587)</button>
+                <button type="button" class="btn btn-secondary btn-xs smtp-preset-btn" data-host="smtp.zoho.com" data-port="465" data-ssl="true">Zoho (465 SSL)</button>
+              </div>
+            </div>
+            <p class="hint" style="margin-bottom:12px;">
+              For Gmail, use a 16-character <strong>App Password</strong> (Google Account → Security → App passwords). Or enable <strong>Dry-Run</strong> below to preview without credentials.
+            </p>
+            <div class="form-grid three-col">
+              <label class="field">
+                <span>SMTP Host</span>
+                <input id="smtpHost" type="text" placeholder="smtp.gmail.com" value="smtp.gmail.com" />
+              </label>
+              <label class="field">
+                <span>SMTP Port</span>
+                <input id="smtpPort" type="number" value="587" />
+              </label>
+              <label class="checkbox-field" style="padding-top:20px;">
+                <input id="smtpUseSsl" type="checkbox" />
+                <span>Use SSL (465)</span>
+              </label>
+              <label class="field">
+                <span>SMTP Username (Email)</span>
+                <input id="smtpUsername" type="email" placeholder="you@gmail.com" autocomplete="username" />
+              </label>
+              <label class="field">
+                <span>SMTP App Password</span>
+                <input id="smtpPassword" type="password" placeholder="Leave blank if set in .env" autocomplete="current-password" />
+              </label>
+              <label class="field">
+                <span>Your Name (From)</span>
+                <input id="senderFromName" type="text" placeholder="Your Full Name" />
+              </label>
+              <label class="field">
+                <span>From Email (optional)</span>
+                <input id="senderFromEmail" type="email" placeholder="Defaults to username" />
+              </label>
+              <label class="field">
+                <span>Reply-To (optional)</span>
+                <input id="senderReplyTo" type="email" placeholder="Optional reply-to" />
+              </label>
+              <div class="field" style="justify-content:flex-end;">
+                <button id="testSmtpBtn" type="button" class="btn btn-secondary">Test SMTP Login</button>
+              </div>
+            </div>
+            <div id="smtpTestResult" class="single-output hidden"></div>
+          </section>
+
+          <section class="t card">
+            <div class="panel-header">
+              <h2>2. Cold Email Composer &amp; Resume Attachment</h2>
+              <div class="preset-pills">
+                <button type="button" class="btn btn-secondary btn-xs template-preset-btn" data-preset="job">Job Outreach</button>
+                <button type="button" class="btn btn-secondary btn-xs template-preset-btn" data-preset="referral">Referral Pitch</button>
+              </div>
+            </div>
+            <p class="hint" style="margin-bottom:10px;">
+              Variables: <code>{{first_name}}</code>, <code>{{last_name}}</code>, <code>{{full_name}}</code>, <code>{{company}}</code>, <code>{{title}}</code>, <code>{{email}}</code>
+            </p>
+            <div class="form-grid">
+              <label class="field">
+                <span>Subject Line *</span>
+                <input id="mailSubject" type="text" value="Application for Software Engineer role at {{company}} — {{first_name}}" />
+              </label>
+              <label class="field">
+                <span>Email Body *</span>
+                <textarea id="mailBody" rows="9">Hi {{first_name}},
+
+I hope you are doing well! I noticed your work as {{title}} at {{company}} and wanted to reach out directly.
+
+I am a Software Engineer experienced in Python, backend APIs, and full-stack web applications, and I would love to be considered for open engineering opportunities at {{company}}.
+
+I have attached my resume for quick reference. If there is a relevant role or team I should connect with, I would be grateful for a brief chat.
+
+Best regards,
+[Your Name]
+[Your Phone / LinkedIn / GitHub]</textarea>
+              </label>
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Attach Resume / Portfolio (PDF/DOCX, max 10 MB)</span>
+                  <input id="mailAttachment" type="file" accept=".pdf,.doc,.docx,.txt" />
+                </label>
+                <label class="field">
+                  <span>Delay Between Emails (seconds)</span>
+                  <input id="mailDelaySeconds" type="number" min="0" max="60" value="4" />
+                </label>
+              </div>
+            </div>
+
+            <div class="preview-box">
+              <div class="preview-label">Live Preview (First Queued Recipient)</div>
+              <div id="mailPreviewSubject" class="preview-subj">Add a recipient to preview subject</div>
+              <pre id="mailPreviewBody" class="preview-body"></pre>
+            </div>
+
+            <div class="launcher-footer">
+              <div class="secondary-inputs">
+                <label class="checkbox-field">
+                  <input id="mailBlockHighRisk" type="checkbox" checked />
+                  <span>Block high-risk / unverified guesses</span>
+                </label>
+                <label class="checkbox-field">
+                  <input id="mailDryRun" type="checkbox" />
+                  <span>Dry-Run Mode</span>
+                </label>
+              </div>
+              <button id="sendCampaignBtn" type="button" class="btn btn-primary btn-lg btn-acc">
+                Send Cold Emails
+              </button>
+            </div>
+          </section>
+
+          <section id="campaignProgressSection" class="t card hidden">
+            <div class="panel-header">
+              <h2>Campaign Delivery Log</h2>
+              <span id="campaignStatusBadge" class="badge badge-info">Running</span>
+            </div>
+            <div id="campaignLogConsole" class="log-console"></div>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th>Recipient</th>
+                    <th>Company</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="campaignResultsTbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <aside class="t card mailer-sidebar">
+          <div class="panel-header">
+            <h2>Queued Recipients</h2>
+            <button id="clearRecipientsBtn" type="button" class="btn btn-secondary btn-xs">Clear</button>
+          </div>
+          <form id="manualRecipientForm" class="manual-recipient-form">
+            <input id="manualName" type="text" placeholder="Full Name" />
+            <input id="manualEmail" type="email" placeholder="Email *" required />
+            <input id="manualCompany" type="text" placeholder="Company" />
+            <input id="manualTitle" type="text" placeholder="Role / Title" />
+            <button type="submit" class="btn btn-secondary btn-xs">+ Add Recipient</button>
+          </form>
+          <div id="recipientsList" class="recipients-list">
+            <p class="hint">No recipients queued yet. Find HR emails in HR Finder or add from Directory.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: ENTERPRISE DIRECTORY                                      -->
+    <!-- ================================================================ -->
+    <div id="directoryTab" class="tab-panel hidden">
+      <section class="t card sec">
+        <div class="results-toolbar">
+          <div class="seg">
+            <button type="button" id="dirViewExecsBtn" class="filter-btn active">Verified Executives &amp; HRs</button>
+            <button type="button" id="dirViewCompaniesBtn" class="filter-btn">1,508 Companies Directory</button>
+          </div>
+          <div class="toolbar-right">
+            <input id="dirSearchInput" type="search" class="table-search" placeholder="Search company, name, email, domain..." />
+            <select id="dirSectorSelect" class="dir-select hidden">
+              <option value="ALL">All Sectors</option>
+            </select>
+            <a class="btn btn-secondary" href="/api/directory/export?dataset=executives" download>Executives CSV</a>
+            <a class="btn btn-secondary" href="/api/directory/export?dataset=companies" download>Companies CSV</a>
+          </div>
+        </div>
+
+        <div id="dirMetaLine" class="hint" style="margin-bottom:10px;">Loading directory...</div>
+
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead id="dirThead"></thead>
+            <tbody id="dirTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <button id="dirPrevBtn" type="button" class="btn btn-secondary btn-xs">Previous</button>
+          <span id="dirPageInfo" class="hint mono">Page 1 of 1</span>
+          <button id="dirNextBtn" type="button" class="btn btn-secondary btn-xs">Next</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: SEARCH HISTORY & GOOGLE SHEETS SYNC                       -->
+    <!-- ================================================================ -->
+    <div id="historyTab" class="tab-panel hidden">
+      <section class="t card sec">
+        <div class="panel-header">
+          <div>
+            <h2>Google Sheet Sync &amp; Search History</h2>
+            <p class="hint">Every completed search is saved locally and can auto-sync to your Google Sheet.</p>
+          </div>
+          <div class="toolbar-right">
+            <a id="openGoogleSheetLink" class="btn btn-primary btn-acc" href="https://docs.google.com/spreadsheets/d/1mU61oa1rl_uUc9r8KZFf9iNlyIZwiYCmAtUAGdWScGg/edit" target="_blank" rel="noopener noreferrer">Open Google Sheet ↗</a>
+            <button id="readGoogleSheetBtn" type="button" class="btn btn-secondary">Preview Sheet</button>
+            <a class="btn btn-secondary" href="/api/history/export" download>Export History CSV</a>
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-bottom:12px;">
+          <label class="field">
+            <span>Apps Script Web App URL (enables automatic write-back to your Google Sheet)</span>
+            <input id="sheetsWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec (or set GOOGLE_SHEETS_WEBHOOK_URL in .env)" />
+          </label>
+          <div class="field" style="justify-content:flex-end;">
+            <div class="toolbar-right">
+              <button id="copyAppsScriptBtn" type="button" class="btn btn-secondary">Copy Apps Script Code</button>
+              <button id="toggleAppsScriptGuideBtn" type="button" class="btn btn-secondary">Setup Instructions</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="appsScriptGuideBox" class="preview-box hidden" style="margin-bottom:12px;">
+          <div class="preview-label">1-Minute Setup to Enable Direct Writing to Your Google Sheet</div>
+          <p class="hint" style="margin-bottom:8px;">
+            Google Sheets' API does not permit unauthenticated writes by link alone. To let this local server write directly to your sheet:
+            <strong>1)</strong> Open your sheet → <strong>Extensions → Apps Script</strong>,
+            <strong>2)</strong> Paste the script below and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>),
+            <strong>3)</strong> Paste the generated <code>/exec</code> URL above (or in <code>.env</code> as <code>GOOGLE_SHEETS_WEBHOOK_URL</code>).
+          </p>
+          <pre id="appsScriptCodePre" class="preview-body mono" style="font-size:11.5px;"></pre>
+        </div>
+
+        <div id="sheetPreviewBox" class="single-output hidden"></div>
+      </section>
+
+      <section class="t co sec">
+        <div class="cohead">
+          <div class="co-avatar">H</div>
+          <div>
+            <div class="coname">
+              <h3>Saved Search History</h3>
+              <span id="historyTotalBadge" class="ch">0 searches</span>
+            </div>
+            <div class="tagline">Reload any past company search instantly without re-using Search API credits</div>
+          </div>
+          <div class="coright">
+            <button id="refreshHistoryBtn" type="button" class="btn btn-secondary">Refresh</button>
+          </div>
+        </div>
+        <div id="historyFeedBody"></div>
+      </section>
+    </div>
+
+    <!-- Bottom Page Attribution -->
+    <footer class="site-credit" aria-label="Creator attribution">
+      <span>Made with <span class="love-heart" aria-label="love">&hearts;</span> by <strong>Ankur Bhadauria</strong></span>
+      <span class="status-sep">&bull;</span>
+      <a id="ownerLinkedinLink" class="linkedin-link" href="https://www.linkedin.com/in/ankur77/" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
+    </footer>
+  </main>
+
+  <!-- Bottom Live Status Bar -->
+  <footer class="statusbar" role="status" aria-live="polite">
+    <div class="statusbar-inner">
+      <div class="status-left">
+        <span id="providerBadge" class="status-item"><span class="livedot"></span> Checking Search API...</span>
+        <span class="status-sep">•</span>
+        <span id="statusBarPipeline" class="status-item">Pipeline: Ready</span>
+      </div>
+      <div class="status-right">
+        <span id="statusBarDomain" class="status-item mono">Domain: —</span>
+        <span class="status-sep">•</span>
+        <span id="statusBarMx" class="status-item">MX / Port 25: —</span>
+        <span class="status-sep">•</span>
+        <span id="statusBarQueue" class="status-item">Mailer Queue: 0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js?v=7"></script>
+</body>
+</html>
